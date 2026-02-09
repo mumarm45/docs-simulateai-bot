@@ -1,8 +1,9 @@
 import gradio as gr
+from langchain_core.messages import HumanMessage
 from core.llm_client import LLMClient
 from config.settings import settings
 from service.create_vector import VectorCreator
-from agent.verify_checker import VerifyChecker
+from agent.workflow_agent import build_graph
 
 
 llm_client = LLMClient()
@@ -10,15 +11,23 @@ llm_client = LLMClient()
 vector_creator = VectorCreator()
 retriever = vector_creator.create_vector()
 
-# Agent orchestrator handles classification + routing + answer generation
-orchestrator = VerifyChecker(llm_client=llm_client, retriever=retriever)
+# Build and compile the LangGraph pipeline
+graph = build_graph(llm_client=llm_client, retriever=retriever)
 
 
 def chat(message: str, history: list) -> tuple[list, str]:
 	if not message.strip():
 		return history, ""
 
-	answer = orchestrator.process(message)
+	result = graph.invoke({
+		"question": message,
+		"messages": [HumanMessage(content=message)],
+		"classification": None,
+		"retrieved_docs": [],
+		"answer": None,
+	})
+
+	answer = result.get("answer", "Something went wrong. Please try again.")
 
 	history.append({"role": "user", "content": message})
 	history.append({"role": "assistant", "content": answer})

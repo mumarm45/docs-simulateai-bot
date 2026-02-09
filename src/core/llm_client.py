@@ -85,6 +85,10 @@ class LLMClient:
             logger.error(f"LLM invocation failed: {e}", exc_info=True)
             raise
     
+    def bind_tools(self, tools: list):
+        """Return a ChatAnthropic instance with tools bound for native tool calling."""
+        return self.client.bind_tools(tools)
+
     def set_temperature(self, temperature: float) -> None:
         """Update the temperature and reset the client."""
         self.temperature = temperature

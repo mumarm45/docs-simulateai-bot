@@ -1,21 +1,15 @@
-"""Tracks the state of a single agent pipeline execution."""
+"""LangGraph state schema for the agent pipeline."""
 
-from dataclasses import dataclass, field
 from typing import Optional
+from typing_extensions import TypedDict, Annotated
+from langchain_core.messages import BaseMessage
+from langgraph.graph.message import add_messages
 
 
-@dataclass
-class AgentState:
-    question: str = ""
-    classification: Optional[str] = None
-    retrieved_docs: list[str] = field(default_factory=list)
-    tool_name: Optional[str] = None
-    tool_result: Optional[str] = None
-    answer: Optional[str] = None
-
-    def summary(self) -> str:
-        return (
-            f"[AgentState] question='{self.question[:50]}' "
-            f"classification={self.classification} "
-            f"tool={self.tool_name}"
-        )
+class AgentState(TypedDict):
+    """State that flows through the LangGraph pipeline."""
+    question: str
+    messages: Annotated[list[BaseMessage], add_messages]
+    classification: Optional[str]
+    retrieved_docs: list[str]
+    answer: Optional[str]

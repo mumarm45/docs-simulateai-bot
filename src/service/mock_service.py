@@ -6,6 +6,7 @@ an HR system (vacation balance, employee directory, payroll).
 """
 
 import logging
+from langchain_core.tools import tool
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +51,11 @@ _PAYROLL_INFO = {
 
 # --- Public service functions ---
 
+@tool
 def get_vacation_balance(employee_id: str) -> str:
+    """Look up an employee's remaining vacation day balance.
+    Requires an employee ID like E001, E002, or E003.
+    Use this when the user asks about vacation days, PTO balance, or remaining leave."""
     employee_id = employee_id.strip().upper()
     if employee_id not in _VACATION_BALANCES:
         return f"No vacation record found for employee ID '{employee_id}'. Valid IDs: {', '.join(_EMPLOYEES.keys())}"
@@ -62,7 +67,11 @@ def get_vacation_balance(employee_id: str) -> str:
     )
 
 
+@tool
 def get_employee_info(employee_id: str) -> str:
+    """Look up employee details including name, department, title, hire date, and email.
+    Requires an employee ID like E001, E002, or E003.
+    Use this when the user asks about employee information or directory lookups."""
     employee_id = employee_id.strip().upper()
     if employee_id not in _EMPLOYEES:
         return f"No employee found with ID '{employee_id}'. Valid IDs: {', '.join(_EMPLOYEES.keys())}"
@@ -73,7 +82,11 @@ def get_employee_info(employee_id: str) -> str:
     )
 
 
+@tool
 def get_next_pay_date(employee_id: str) -> str:
+    """Look up an employee's next payroll date and pay frequency.
+    Requires an employee ID like E001, E002, or E003.
+    Use this when the user asks about pay dates or payroll schedules."""
     employee_id = employee_id.strip().upper()
     if employee_id not in _PAYROLL_INFO:
         return f"No payroll record found for employee ID '{employee_id}'. Valid IDs: {', '.join(_EMPLOYEES.keys())}"
@@ -85,9 +98,8 @@ def get_next_pay_date(employee_id: str) -> str:
     )
 
 
-# Registry mapping tool names to callable functions
-TOOL_REGISTRY = {
-    "get_vacation_balance": get_vacation_balance,
-    "get_employee_info": get_employee_info,
-    "get_next_pay_date": get_next_pay_date,
-}
+# List of all tools for binding to the LLM
+TOOLS = [get_vacation_balance, get_employee_info, get_next_pay_date]
+
+# Registry mapping tool names to callable tool objects (for dispatch by name)
+TOOL_REGISTRY = {t.name: t for t in TOOLS}

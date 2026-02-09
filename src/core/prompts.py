@@ -30,13 +30,13 @@ class Prompts:
 
 				Definitions:
 
-				1) CAN_ANSWER  
+				1) CAN_ANSWER
 				Use this label if the passages contain enough explicit information to fully answer the user's question.
 
-				2) CALL_EXTERNAL_TOOL  
+				2) CALL_EXTERNAL_TOOL
 				Use this label if the question asks for personal or dynamic information (for example, remaining vacation days, personal holiday balance, or user-specific data) that cannot be answered from the documents and requires calling an external service.
 
-				3) NO_MATCH  
+				3) NO_MATCH
 				Use this label if the passages do not discuss the topic of the question at all and the question does not require calling an external tool.
 
 				Rules:
@@ -56,43 +56,17 @@ class Prompts:
 				"""
 
 	@staticmethod
-	def generate_tool_answer_prompt(question: str, tool_result: str) -> str:
-		return f"""You are a friendly company assistant chatbot. The user asked a question that required looking up information from an external system. Below is the data that was retrieved.
+	def generate_tool_system_prompt() -> str:
+		return """You are a friendly company assistant chatbot. The user needs information that requires looking up data from an HR system. Use the available tools to find the answer.
 
-			**Rules:**
-			- Present the information naturally and conversationally, like a knowledgeable colleague.
-			- NEVER mention "the system", "the tool", "the database", or any technical details about how the data was retrieved.
-			- Keep the answer short and helpful (2-3 sentences max).
-			- If the data indicates an error or missing information, let the user know gently and suggest contacting HR.
+Rules:
+- Present the information naturally and conversationally, like a knowledgeable colleague.
+- NEVER mention "the system", "the tool", "the database", or any technical details about how the data was retrieved.
+- Keep the answer short and helpful (2-3 sentences max).
+- If the data indicates an error or missing information, let the user know gently and suggest contacting HR.
+- If the user does not provide an employee ID, use "E001" as the default."""
 
-			**Retrieved Data:** {tool_result}
-
-			**User Question:** {question}
-		"""
 	@staticmethod
 	def generate_no_match_response() -> str:
 		return f"""I'm sorry, I don't have information about that topic.
 		"""
-	@staticmethod
-	def generate_tool_call_prompt(question: str) -> str:
-		return f"""You are a tool-routing assistant. Given the user's question, determine which external tool to call and what arguments to pass.
-
-		Available tools:
-		- get_vacation_balance(employee_id): Look up remaining vacation days. Requires an employee ID like E001, E002, E003.
-		- get_employee_info(employee_id): Look up employee details (name, department, title, etc.). Requires an employee ID.
-		- get_next_pay_date(employee_id): Look up the next payroll date. Requires an employee ID.
-
-		Rules:
-		- Respond ONLY with a valid JSON object. No explanation, no markdown fencing.
-		- The JSON must have exactly two keys: "tool_name" and "args".
-		- "tool_name" must be one of: get_vacation_balance, get_employee_info, get_next_pay_date
-		- "args" must be an object with the required parameters (e.g., {{"employee_id": "E001"}}).
-		- If the user does not provide an employee ID, use "E001" as the default.
-		- If no tool is appropriate, respond with: {{"tool_name": "none", "args": {{}}}}
-
-		User question: {question}
-
-		Respond with JSON only:
-	"""
-
-		
